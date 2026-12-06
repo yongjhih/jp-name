@@ -8,6 +8,7 @@ describe('splitChineseName', () => {
       first: '明軒',
       splitIndex: 1,
       method: 'default',
+      isLatin: false,
     });
 
     expect(splitChineseName('王明')).toEqual({
@@ -15,6 +16,7 @@ describe('splitChineseName', () => {
       first: '明',
       splitIndex: 1,
       method: 'default',
+      isLatin: false,
     });
   });
 
@@ -24,6 +26,7 @@ describe('splitChineseName', () => {
       first: '國榮',
       splitIndex: 2,
       method: 'compound',
+      isLatin: false,
     });
 
     expect(splitChineseName('诸葛亮')).toEqual({
@@ -31,6 +34,7 @@ describe('splitChineseName', () => {
       first: '亮',
       splitIndex: 2,
       method: 'compound',
+      isLatin: false,
     });
 
     expect(splitChineseName('張簡詩涵')).toEqual({
@@ -38,6 +42,7 @@ describe('splitChineseName', () => {
       first: '詩涵',
       splitIndex: 2,
       method: 'compound',
+      isLatin: false,
     });
 
     expect(splitChineseName('范姜明軒')).toEqual({
@@ -45,15 +50,43 @@ describe('splitChineseName', () => {
       first: '明軒',
       splitIndex: 2,
       method: 'compound',
+      isLatin: false,
     });
   });
 
-  it('respects explicit whitespace separation', () => {
+  it('respects explicit whitespace separation for CJK names', () => {
     expect(splitChineseName('陳林 怡君')).toEqual({
       last: '陳林',
       first: '怡君',
       splitIndex: 2,
       method: 'space',
+      isLatin: false,
+    });
+  });
+
+  it('auto-splits English and international names in Western order and comma format', () => {
+    expect(splitChineseName('Andrew Chen')).toEqual({
+      last: 'Chen',
+      first: 'Andrew',
+      splitIndex: 1,
+      method: 'western',
+      isLatin: true,
+    });
+
+    expect(splitChineseName('John Michael Smith')).toEqual({
+      last: 'Smith',
+      first: 'John Michael',
+      splitIndex: 2,
+      method: 'western',
+      isLatin: true,
+    });
+
+    expect(splitChineseName('Chen, Andrew')).toEqual({
+      last: 'Chen',
+      first: 'Andrew',
+      splitIndex: 1,
+      method: 'western',
+      isLatin: true,
     });
   });
 
@@ -63,6 +96,7 @@ describe('splitChineseName', () => {
       first: '美惠',
       splitIndex: 2,
       method: 'manual',
+      isLatin: false,
     });
 
     expect(splitChineseNameAt('歐陽明', 1)).toEqual({
@@ -70,6 +104,7 @@ describe('splitChineseName', () => {
       first: '陽明',
       splitIndex: 1,
       method: 'manual',
+      isLatin: false,
     });
   });
 });

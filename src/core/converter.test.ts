@@ -54,4 +54,24 @@ describe('convertChineseName', () => {
     expect(res.mandarin.katakana).toEqual({ last: 'ﾁｪﾝ', first: 'ｲｰｼﾞｭﾝ' });
     expect(res.onyomi.katakana).toEqual({ last: 'ﾁﾝ', first: 'ｲｸﾝ' });
   });
+
+  it('converts English / international names such as Andrew Chen into Japanese Kana & Romaji', () => {
+    const res = convertChineseName('Chen', 'Andrew');
+    expect(res.hasInput).toBe(true);
+    expect(res.hasCjk).toBe(false);
+    expect(res.mandarin.kanji).toEqual({ last: '-', first: '-' });
+    expect(res.mandarin.katakana).toEqual({ last: 'チェン', first: 'アンドリュー' });
+    expect(res.mandarin.hiragana).toEqual({ last: 'ちぇん', first: 'あんどりゅー' });
+    expect(res.mandarin.romaji).toEqual({ last: 'CHEN', first: 'ANDREW' });
+
+    const half = convertChineseName('Chen', 'Andrew', { width: 'half' });
+    expect(half.mandarin.katakana).toEqual({ last: 'ﾁｪﾝ', first: 'ｱﾝﾄﾞﾘｭｰ' });
+  });
+
+  it('transliterates unlisted Latin names via phonetic fallback rules', () => {
+    const res = convertChineseName('Delgado', 'Kaitlyn');
+    expect(res.hasCjk).toBe(false);
+    expect(res.mandarin.katakana.last).toMatch(/^[\u30A0-\u30FFー・]+$/);
+    expect(res.mandarin.katakana.first).toMatch(/^[\u30A0-\u30FFー・]+$/);
+  });
 });

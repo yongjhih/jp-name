@@ -1,10 +1,17 @@
-export type SplitMethod = 'empty' | 'space' | 'compound' | 'default' | 'manual';
+export type SplitMethod =
+  | 'empty'
+  | 'space'
+  | 'compound'
+  | 'western'
+  | 'default'
+  | 'manual';
 
 export interface SplitNameResult {
   last: string;
   first: string;
   splitIndex: number;
   method: SplitMethod;
+  isLatin: boolean;
 }
 
 /**
@@ -31,13 +38,61 @@ export const COMPOUND_SURNAMES = new Set<string>([
   '郭李', '蔡林', '黃陳', '黄陈', '王林', '林王',
 ]);
 
+export function hasCjkChars(text: string): boolean {
+  return /[\u3400-\u9FFF\uF900-\uFAFF]/.test(text);
+}
+
+export function isLatinNameInput(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length > 0 && !hasCjkChars(trimmed) && /[A-Za-z]/.test(trimmed);
+}
+
 export function splitChineseName(rawInput: string): SplitNameResult {
   const trimmed = rawInput.trim();
   if (!trimmed) {
-    return { last: '', first: '', splitIndex: 0, method: 'empty' };
+    return { last: '', first: '', splitIndex: 0, method: 'empty', isLatin: false };
   }
 
-  // If the user explicitly typed whitespace between surname and given name
+  // Handle Latin / Western international names:
+  // - "Chen, Andrew" -> last: Chen, first: Andrew
+  // - "Andrew Chen" -> last: Chen, first: Andrew (Western order: Given Surname)
+  // - "John Michael Smith" -> last: Smith, first: John Michael
+  if (isLatinNameInput(trimmed)) {
+    if (trimmed.includes(',')) {
+      const [lastPart, ...rest] = trimmed.split(',').map((s) => s.trim()).filter(Boolean);
+      const firstPart = rest.join(' ');
+      return {
+        last: lastPart ?? '',
+        first: firstPart,
+        splitIndex: 1,
+        method: 'western',
+        isLatin: true,
+      };
+    }
+
+    const words = trimmed.split(/[\s　]+/).filter(Boolean);
+    if (words.length === 1) {
+      return {
+        last: '',
+        first: words[0],
+        splitIndex: 0,
+        method: 'western',
+        isLatin: true,
+      };
+    }
+
+    const last = words[words.length - 1];
+    const first = words.slice(0, -1).join(' ');
+    return {
+      last,
+      first,
+      splitIndex: words.length - 1,
+      method: 'western',
+      isLatin: true,
+    };
+  }
+
+  // If the user explicitly typed whitespace between CJK surname and given name
   const spaceParts = trimmed.split(/[\s　]+/).filter(Boolean);
   if (spaceParts.length >= 2) {
     const last = spaceParts[0];
@@ -47,12 +102,13 @@ export function splitChineseName(rawInput: string): SplitNameResult {
       first,
       splitIndex: Array.from(last).length,
       method: 'space',
+      isLatin: false,
     };
   }
 
   const chars = Array.from(trimmed);
   if (chars.length === 1) {
-    return { last: chars[0], first: '', splitIndex: 1, method: 'default' };
+    return { last: chars[0], first: '', splitIndex: 1, method: 'default', isLatin: false };
   }
 
   // Check 2-character compound surname when total length >= 3
@@ -64,6 +120,7 @@ export function splitChineseName(rawInput: string): SplitNameResult {
         first: chars.slice(2).join(''),
         splitIndex: 2,
         method: 'compound',
+        isLatin: false,
       };
     }
   }
@@ -74,6 +131,7 @@ export function splitChineseName(rawInput: string): SplitNameResult {
     first: chars.slice(1).join(''),
     splitIndex: 1,
     method: 'default',
+    isLatin: false,
   };
 }
 
@@ -84,7 +142,7 @@ export function splitChineseNameAt(
   const compact = rawInput.trim().replace(/[\s　]+/g, '');
   const chars = Array.from(compact);
   if (chars.length === 0) {
-    return { last: '', first: '', splitIndex: 0, method: 'empty' };
+    return { last: '', first: '', splitIndex: 0, method: 'empty', isLatin: false };
   }
 
   const clamped = Math.max(0, Math.min(splitIndex, chars.length));
@@ -93,5 +151,6 @@ export function splitChineseNameAt(
     first: chars.slice(clamped).join(''),
     splitIndex: clamped,
     method: 'manual',
+    isLatin: false,
   };
 }

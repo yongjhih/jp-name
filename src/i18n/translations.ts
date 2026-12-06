@@ -27,8 +27,10 @@ export interface Messages {
   fullNameLabel: string;
   fullNamePlaceholder: string;
   splitAutoCompound: string;
+  splitAutoWestern: string;
   splitManual: string;
   splitAuto: string;
+  swapSurnameGiven: string;
   splitPickerLabel: string;
   splitPickerGroupAria: string;
   splitBoundaryTitle: string;
@@ -48,6 +50,9 @@ export interface Messages {
   onyomiTitle: string;
   onyomiSubtitle: string;
   onyomiCode: string;
+  latinTitle: string;
+  latinSubtitle: string;
+  latinCode: string;
   colField: string;
   colSurname: string;
   colGiven: string;
@@ -92,11 +97,13 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     themeToLight: '切換淺色模式',
     langLabel: '語言',
     inputSectionLabel: '輸入中文姓名與分隔設定',
-    fullNameLabel: '中文全名 / FULL NAME（自動偵測姓氏）',
-    fullNamePlaceholder: '例如：林明軒、歐陽國榮',
+    fullNameLabel: '姓名 / FULL NAME（支援中文與英文・自動偵測姓氏）',
+    fullNamePlaceholder: '例如：林明軒、歐陽國榮、Andrew Chen',
     splitAutoCompound: '自動偵測複姓',
+    splitAutoWestern: '英文姓名（名＋姓）',
     splitManual: '手動分隔',
     splitAuto: '自動偵測',
+    swapSurnameGiven: '交換姓／名',
     splitPickerLabel: '點擊調整分隔：',
     splitPickerGroupAria: '點擊字元間的分隔點手動調整姓氏與名字',
     splitBoundaryTitle: '點擊此處分隔姓與名',
@@ -116,6 +123,9 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     onyomiTitle: '日文漢字音讀',
     onyomiSubtitle: '依日文漢字音読み・正式戶籍與日本會員註冊常見',
     onyomiCode: "ON'YOMI",
+    latinTitle: '外語日文片假名轉寫',
+    latinSubtitle: '依英文／國際姓名發音轉寫・日本訂房、機票與會員表單專用',
+    latinCode: 'KATAKANA',
     colField: '欄位',
     colSurname: '姓',
     colGiven: '名',
@@ -159,11 +169,13 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     themeToLight: '切换浅色模式',
     langLabel: '语言',
     inputSectionLabel: '输入中文姓名与分隔设置',
-    fullNameLabel: '中文全名 / FULL NAME（自动识别姓氏）',
-    fullNamePlaceholder: '例如：林明轩、欧阳国荣',
+    fullNameLabel: '姓名 / FULL NAME（支持中文与英文・自动识别姓氏）',
+    fullNamePlaceholder: '例如：林明轩、欧阳国荣、Andrew Chen',
     splitAutoCompound: '自动识别复姓',
+    splitAutoWestern: '英文姓名（名＋姓）',
     splitManual: '手动分隔',
     splitAuto: '自动识别',
+    swapSurnameGiven: '交换姓／名',
     splitPickerLabel: '点击调整分隔：',
     splitPickerGroupAria: '点击字符间的分隔点手动调整姓氏与名字',
     splitBoundaryTitle: '点击此处分隔姓与名',
@@ -183,6 +195,9 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     onyomiTitle: '日文汉字音读',
     onyomiSubtitle: '按日文汉字音読み・正式登记与日本会员注册常见',
     onyomiCode: "ON'YOMI",
+    latinTitle: '外语日文片假名转写',
+    latinSubtitle: '按英文／国际姓名发音转写・日本酒店、机票与会员表单专用',
+    latinCode: 'KATAKANA',
     colField: '字段',
     colSurname: '姓',
     colGiven: '名',
@@ -226,11 +241,13 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     themeToLight: 'ライトモードに切替',
     langLabel: '言語',
     inputSectionLabel: '中国語氏名の入力と姓名区切り設定',
-    fullNameLabel: '氏名（フルネーム・姓を自動判定）',
-    fullNamePlaceholder: '例：林明軒、歐陽國榮',
+    fullNameLabel: '氏名 / FULL NAME（漢字・英語対応・姓を自動判定）',
+    fullNamePlaceholder: '例：林明軒、歐陽國榮、Andrew Chen',
     splitAutoCompound: '複姓を自動判定',
+    splitAutoWestern: '英語表記（名＋姓）',
     splitManual: '手動区切り',
     splitAuto: '自動判定',
+    swapSurnameGiven: '姓・名を入替',
     splitPickerLabel: '区切り位置を調整：',
     splitPickerGroupAria: '文字間の区切りをクリックして姓と名を手動調整',
     splitBoundaryTitle: 'ここをクリックして姓と名を区切る',
@@ -250,6 +267,9 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     onyomiTitle: '日本語漢字音読み',
     onyomiSubtitle: '日本の漢字音読み・公的書類や日本サービスの会員登録で一般的',
     onyomiCode: "ON'YOMI",
+    latinTitle: '外国語カタカナ表記',
+    latinSubtitle: '英語・国際氏名のカタカナ転写・日本のホテルや各種フォーム向け',
+    latinCode: 'KATAKANA',
     colField: '項目',
     colSurname: '姓',
     colGiven: '名',
@@ -293,11 +313,13 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     themeToLight: 'Switch to light theme',
     langLabel: 'Language',
     inputSectionLabel: 'Enter Chinese name and surname split',
-    fullNameLabel: 'FULL NAME (AUTO SURNAME SPLIT)',
-    fullNamePlaceholder: 'e.g. 林明軒, 歐陽國榮',
+    fullNameLabel: 'FULL NAME (CHINESE OR ENGLISH · AUTO SURNAME SPLIT)',
+    fullNamePlaceholder: 'e.g. Andrew Chen, 林明軒, 歐陽國榮',
     splitAutoCompound: 'Compound surname',
+    splitAutoWestern: 'Western order (Given + Surname)',
     splitManual: 'Manual split',
     splitAuto: 'Auto split',
+    swapSurnameGiven: 'Swap Surname / Given',
     splitPickerLabel: 'Adjust split:',
     splitPickerGroupAria: 'Click between characters to manually split surname and given name',
     splitBoundaryTitle: 'Click to split surname and given name here',
@@ -317,6 +339,9 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     onyomiTitle: "Japanese Kanji On'yomi",
     onyomiSubtitle: "Japanese Kanji readings · common for Japanese memberships & official forms",
     onyomiCode: "ON'YOMI",
+    latinTitle: 'Japanese Katakana Transliteration',
+    latinSubtitle: 'Phonetic Katakana & Hiragana for Japanese hotel, flight, and service forms',
+    latinCode: 'KATAKANA',
     colField: 'Field',
     colSurname: 'Surname',
     colGiven: 'Given',

@@ -1,7 +1,11 @@
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { convertChineseName } from '../core/converter.ts';
-import { splitChineseName, splitChineseNameAt } from '../core/splitName.ts';
+import {
+  isLatinNameInput,
+  splitChineseName,
+  splitChineseNameAt,
+} from '../core/splitName.ts';
 import type { ConversionResult, ReadingTable, WidthMode } from '../core/types.ts';
 
 type OutputFormat = 'table' | 'markdown' | 'json';
@@ -147,6 +151,15 @@ function parseArgs(argv: string[]): CliArgs {
         : splitChineseName(positionals[0]);
     parsed.last = split.last;
     parsed.first = split.first;
+  } else if (
+    !parsed.last &&
+    !parsed.first &&
+    positionals.length >= 2 &&
+    isLatinNameInput(positionals.join(' '))
+  ) {
+    const split = splitChineseName(positionals.join(' '));
+    parsed.last = split.last;
+    parsed.first = split.first;
   } else {
     if (!parsed.last && positionals.length >= 1) {
       parsed.last = positionals[0];
@@ -217,6 +230,15 @@ function renderResult(
   }
 
   const blocks: string[] = [];
+  if (!result.hasCjk && result.hasInput) {
+    blocks.push(
+      format === 'markdown'
+        ? formatMarkdownSection('外語日文片假名轉寫', result.mandarin)
+        : formatPlainSection('外語日文片假名轉寫', result.mandarin),
+    );
+    return blocks.join('\n\n');
+  }
+
   if (reading === 'both' || reading === 'mandarin') {
     blocks.push(
       format === 'markdown'

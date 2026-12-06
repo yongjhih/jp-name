@@ -33,10 +33,10 @@ interface Preset {
 
 const PRESETS: Preset[] = [
   { full: '林明軒' },
-  { full: '陳怡君' },
-  { full: '張志豪' },
   { full: '歐陽國榮' },
   { full: '張簡詩涵' },
+  { full: 'Andrew Chen' },
+  { full: 'Emily Wang' },
 ];
 
 interface InitialNameState {
@@ -82,7 +82,8 @@ function readInitialState(): InitialNameState {
   if (lastParam !== null || firstParam !== null) {
     const last = (lastParam ?? '').trim();
     const first = (firstParam ?? '').trim();
-    const full = `${last}${first}`;
+    const isLatin = !/[\u3400-\u9FFF\uF900-\uFAFF]/.test(`${last}${first}`) && /[A-Za-z]/.test(`${last}${first}`);
+    const full = isLatin ? `${first} ${last}`.trim() : `${last}${first}`;
     const auto = splitChineseName(full);
     const isManual = auto.last !== last || auto.first !== first;
     return {
@@ -169,14 +170,17 @@ export function App() {
     const url = new URL(window.location.href);
     const trimmedLast = lastName.trim();
     const trimmedFirst = firstName.trim();
-    const combined = `${trimmedLast}${trimmedFirst}`;
+    const hasAny = trimmedLast.length > 0 || trimmedFirst.length > 0;
 
-    if (!combined) {
+    if (!hasAny) {
       url.searchParams.delete('name');
       url.searchParams.delete('last');
       url.searchParams.delete('first');
     } else if (!manualSplit) {
-      url.searchParams.set('name', combined);
+      const autoName = result.hasCjk
+        ? `${trimmedLast}${trimmedFirst}`
+        : fullInput.trim() || `${trimmedFirst} ${trimmedLast}`.trim();
+      url.searchParams.set('name', autoName);
       url.searchParams.delete('last');
       url.searchParams.delete('first');
     } else {
@@ -199,7 +203,7 @@ export function App() {
       url.searchParams.delete('width');
     }
     window.history.replaceState(null, '', url.toString());
-  }, [lastName, firstName, manualSplit, widthMode]);
+  }, [lastName, firstName, fullInput, manualSplit, result.hasCjk, widthMode]);
 
   function handleFullNameChange(value: string) {
     setFullInput(value);
@@ -222,10 +226,21 @@ export function App() {
     setSplitMethod(isSameAsAuto ? auto.method : 'manual');
   }
 
+  function handleSwapLatinOrder() {
+    const nextLast = firstName;
+    const nextFirst = lastName;
+    setLastName(nextLast);
+    setFirstName(nextFirst);
+    setManualSplit(true);
+    setSplitMethod('manual');
+  }
+
   function handleResetAutoSplit() {
-    const compact = `${lastName}${firstName}`.replace(/[\s　]+/g, '');
-    const split = splitChineseName(compact);
-    setFullInput(compact);
+    const raw = result.hasCjk
+      ? `${lastName}${firstName}`.replace(/[\s　]+/g, '')
+      : fullInput.trim();
+    const split = splitChineseName(raw);
+    setFullInput(raw);
     setLastName(split.last);
     setFirstName(split.first);
     setManualSplit(false);
@@ -253,9 +268,13 @@ export function App() {
   const splitBadgeText =
     splitMethod === 'compound'
       ? t.splitAutoCompound
-      : splitMethod === 'manual' || splitMethod === 'space'
-        ? t.splitManual
-        : t.splitAuto;
+      : splitMethod === 'western'
+        ? t.splitAutoWestern
+        : splitMethod === 'manual' || splitMethod === 'space'
+          ? t.splitManual
+          : t.splitAuto;
+
+  const isLatinMode = result.hasInput && !result.hasCjk;
 
   return (
     <div className="sheet">
@@ -349,7 +368,39 @@ export function App() {
               spellCheck={false}
             />
 
-            {compactChars.length >= 2 ? (
+            {result.hasInput && isLatinMode ? (
+              <div className="split-picker" role="group" aria-label={t.splitPickerGroupAria}>
+                <span className="split-preview">
+                  <span>
+                    {t.surnameShort}：{lastName || '-'}
+                  </span>
+                  <span className="footer-sep" aria-hidden="true">
+                    /
+                  </span>
+                  <span>
+                    {t.givenShort}：{firstName || '-'}
+                  </span>
+                </span>
+                {lastName && firstName ? (
+                  <button
+                    type="button"
+                    className="swap-btn"
+                    onClick={handleSwapLatinOrder}
+                  >
+                    {t.swapSurnameGiven}
+                  </button>
+                ) : null}
+                {manualSplit ? (
+                  <button
+                    type="button"
+                    className="reset-split-btn"
+                    onClick={handleResetAutoSplit}
+                  >
+                    {t.resetAutoSplit}
+                  </button>
+                ) : null}
+              </div>
+            ) : compactChars.length >= 2 ? (
               <div className="split-picker" role="group" aria-label={t.splitPickerGroupAria}>
                 <span className="split-picker-label">{t.splitPickerLabel}</span>
                 <div className="split-tokens">
@@ -418,7 +469,8 @@ export function App() {
             </div>
             <div className="preset-list">
               {PRESETS.map((preset) => {
-                const isSelected = `${lastName}${firstName}` === preset.full;
+                const isSelected =
+                  fullInput.trim().toLowerCase() === preset.full.toLowerCase();
                 return (
                   <button
                     key={preset.full}
@@ -435,42 +487,61 @@ export function App() {
         </section>
 
         <section
-          className="plates-grid"
+          className={`plates-grid${isLatinMode ? ' plates-grid--single' : ''}`}
           aria-label={t.resultsAria}
         >
-          <span className="junction-mark junction-mark--top" aria-hidden="true">
-            <CrosshairMark active={activeRow !== null} />
-          </span>
+          {!isLatinMode ? (
+            <span className="junction-mark junction-mark--top" aria-hidden="true">
+              <CrosshairMark active={activeRow !== null} />
+            </span>
+          ) : null}
 
-          <ReadingPlate
-            title={t.mandarinTitle}
-            subtitle={t.mandarinSubtitle}
-            plateCode={t.mandarinCode}
-            reading={result.mandarin}
-            hasInput={result.hasInput}
-            activeRow={activeRow}
-            onRowFocus={setActiveRow}
-            t={t}
-          />
+          {isLatinMode ? (
+            <ReadingPlate
+              title={t.latinTitle}
+              subtitle={t.latinSubtitle}
+              plateCode={t.latinCode}
+              reading={result.mandarin}
+              hasInput={result.hasInput}
+              activeRow={activeRow}
+              onRowFocus={setActiveRow}
+              t={t}
+            />
+          ) : (
+            <>
+              <ReadingPlate
+                title={t.mandarinTitle}
+                subtitle={t.mandarinSubtitle}
+                plateCode={t.mandarinCode}
+                reading={result.mandarin}
+                hasInput={result.hasInput}
+                activeRow={activeRow}
+                onRowFocus={setActiveRow}
+                t={t}
+              />
 
-          <ReadingPlate
-            title={t.onyomiTitle}
-            subtitle={t.onyomiSubtitle}
-            plateCode={t.onyomiCode}
-            reading={result.onyomi}
-            hasInput={result.hasInput}
-            activeRow={activeRow}
-            onRowFocus={setActiveRow}
-            fallbackChars={result.onyomiFallbackChars}
-            t={t}
-          />
+              <ReadingPlate
+                title={t.onyomiTitle}
+                subtitle={t.onyomiSubtitle}
+                plateCode={t.onyomiCode}
+                reading={result.onyomi}
+                hasInput={result.hasInput}
+                activeRow={activeRow}
+                onRowFocus={setActiveRow}
+                fallbackChars={result.onyomiFallbackChars}
+                t={t}
+              />
+            </>
+          )}
 
-          <span
-            className="junction-mark junction-mark--bottom"
-            aria-hidden="true"
-          >
-            <CrosshairMark active={activeRow !== null} />
-          </span>
+          {!isLatinMode ? (
+            <span
+              className="junction-mark junction-mark--bottom"
+              aria-hidden="true"
+            >
+              <CrosshairMark active={activeRow !== null} />
+            </span>
+          ) : null}
         </section>
 
         <details className="dev-disclosure">

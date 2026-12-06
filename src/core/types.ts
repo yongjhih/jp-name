@@ -23,6 +23,7 @@ export interface ConversionResult {
   input: NamePair;
   width: WidthMode;
   hasInput: boolean;
+  hasCjk: boolean;
   mandarin: ReadingTable;
   onyomi: ReadingTable;
   onyomiFallbackChars: string[];

@@ -6,7 +6,9 @@ import {
 } from './kana.ts';
 import { lookupOnyomi } from './kanjiOnyomi.ts';
 import { toJapaneseKanji } from './kanjiShinjitai.ts';
+import { latinPhraseToKatakana } from './latinToKatakana.ts';
 import { pinyinToKatakana } from './pinyinToKatakana.ts';
+import { hasCjkChars } from './splitName.ts';
 import type {
   ConversionResult,
   ConvertOptions,
@@ -17,7 +19,11 @@ import type {
 const EMPTY = '-';
 
 function cleanNamePart(value: string): string {
-  return value.trim().replace(/\s+/g, '');
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  return hasCjkChars(trimmed)
+    ? trimmed.replace(/\s+/g, '')
+    : trimmed.replace(/\s+/g, ' ');
 }
 
 function isCjkChar(ch: string): boolean {
@@ -52,8 +58,11 @@ const SURNAME_PINYIN_OVERRIDES: Record<string, string[]> = {
   单于: ['chan', 'yu'],
 };
 
-function getMandarinKatakana(part: string, isSurname: boolean): string {
+function getPhoneticKatakana(part: string, isSurname: boolean): string {
   if (!part) return '';
+  if (!hasCjkChars(part)) {
+    return latinPhraseToKatakana(part);
+  }
   if (isSurname && SURNAME_PINYIN_OVERRIDES[part]) {
     return SURNAME_PINYIN_OVERRIDES[part].map((s) => pinyinToKatakana(s)).join('');
   }
@@ -67,7 +76,9 @@ function getMandarinKatakana(part: string, isSurname: boolean): string {
   const chars = Array.from(part);
   return chars
     .map((ch, idx) => {
-      if (!isCjkChar(ch)) return ch;
+      if (!isCjkChar(ch)) {
+        return /[A-Za-z]/.test(ch) ? latinPhraseToKatakana(ch) : ch;
+      }
       const syl = syllables[idx] ?? '';
       return pinyinToKatakana(syl);
     })
@@ -80,6 +91,9 @@ function getOnyomiKatakana(
   fallbackSet: Set<string>,
 ): string {
   if (!part) return '';
+  if (!hasCjkChars(part)) {
+    return latinPhraseToKatakana(part);
+  }
   const chars = Array.from(part);
   const mandarinSyllables = pinyin(part, {
     toneType: 'none',
@@ -90,7 +104,9 @@ function getOnyomiKatakana(
 
   return chars
     .map((ch, idx) => {
-      if (!isCjkChar(ch)) return ch;
+      if (!isCjkChar(ch)) {
+        return /[A-Za-z]/.test(ch) ? latinPhraseToKatakana(ch) : ch;
+      }
       const jpKanji = toJapaneseKanji(ch);
       const reading = lookupOnyomi(jpKanji) ?? lookupOnyomi(ch);
       if (reading) return reading;
@@ -109,6 +125,8 @@ function joinPair(last: string, first: string, sep: string): string {
 
 function buildReadingTable(
   system: 'mandarin' | 'onyomi',
+  rawLast: string,
+  rawFirst: string,
   kanjiLast: string,
   kanjiFirst: string,
   kataLastFull: string,
@@ -132,8 +150,17 @@ function buildReadingTable(
       : kataFirstFull
     : EMPTY;
 
-  const rLast = kataLastFull ? katakanaToRomaji(kataLastFull) : EMPTY;
-  const rFirst = kataFirstFull ? katakanaToRomaji(kataFirstFull) : EMPTY;
+  // For Latin names, preserve passport-friendly uppercase Latin spelling for Romaji
+  const rLast = rawLast
+    ? hasCjkChars(rawLast)
+      ? katakanaToRomaji(kataLastFull)
+      : rawLast.toUpperCase()
+    : EMPTY;
+  const rFirst = rawFirst
+    ? hasCjkChars(rawFirst)
+      ? katakanaToRomaji(kataFirstFull)
+      : rawFirst.toUpperCase()
+    : EMPTY;
 
   const space = width === 'half' ? ' ' : '　';
 
@@ -159,12 +186,13 @@ export function convertChineseName(
   const last = cleanNamePart(lastNameRaw);
   const first = cleanNamePart(firstNameRaw);
   const hasInput = last.length > 0 || first.length > 0;
+  const hasCjk = hasCjkChars(last) || hasCjkChars(first);
 
-  const kanjiLast = last ? toJapaneseKanji(last) : '';
-  const kanjiFirst = first ? toJapaneseKanji(first) : '';
+  const kanjiLast = last && hasCjkChars(last) ? toJapaneseKanji(last) : '';
+  const kanjiFirst = first && hasCjkChars(first) ? toJapaneseKanji(first) : '';
 
-  const mandarinKataLast = getMandarinKatakana(last, true);
-  const mandarinKataFirst = getMandarinKatakana(first, false);
+  const mandarinKataLast = getPhoneticKatakana(last, true);
+  const mandarinKataFirst = getPhoneticKatakana(first, false);
 
   const fallbackSet = new Set<string>();
   const onyomiKataLast = getOnyomiKatakana(last, true, fallbackSet);
@@ -174,8 +202,11 @@ export function convertChineseName(
     input: { last, first },
     width,
     hasInput,
+    hasCjk,
     mandarin: buildReadingTable(
       'mandarin',
+      last,
+      first,
       kanjiLast,
       kanjiFirst,
       mandarinKataLast,
@@ -184,6 +215,8 @@ export function convertChineseName(
     ),
     onyomi: buildReadingTable(
       'onyomi',
+      last,
+      first,
       kanjiLast,
       kanjiFirst,
       onyomiKataLast,
