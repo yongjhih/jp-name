@@ -167,24 +167,39 @@ export function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    url.searchParams.delete('name');
-    if (lastName.trim()) {
-      url.searchParams.set('last', lastName.trim());
-    } else {
+    const trimmedLast = lastName.trim();
+    const trimmedFirst = firstName.trim();
+    const combined = `${trimmedLast}${trimmedFirst}`;
+
+    if (!combined) {
+      url.searchParams.delete('name');
       url.searchParams.delete('last');
-    }
-    if (firstName.trim()) {
-      url.searchParams.set('first', firstName.trim());
-    } else {
       url.searchParams.delete('first');
+    } else if (!manualSplit) {
+      url.searchParams.set('name', combined);
+      url.searchParams.delete('last');
+      url.searchParams.delete('first');
+    } else {
+      url.searchParams.delete('name');
+      if (trimmedLast) {
+        url.searchParams.set('last', trimmedLast);
+      } else {
+        url.searchParams.delete('last');
+      }
+      if (trimmedFirst) {
+        url.searchParams.set('first', trimmedFirst);
+      } else {
+        url.searchParams.delete('first');
+      }
     }
+
     if (widthMode === 'half') {
       url.searchParams.set('width', 'half');
     } else {
       url.searchParams.delete('width');
     }
     window.history.replaceState(null, '', url.toString());
-  }, [lastName, firstName, widthMode]);
+  }, [lastName, firstName, manualSplit, widthMode]);
 
   function handleFullNameChange(value: string) {
     setFullInput(value);
@@ -198,25 +213,13 @@ export function App() {
   function handleManualBoundary(index: number) {
     const combined = `${lastName}${firstName}`;
     const next = splitChineseNameAt(combined, index);
+    const auto = splitChineseName(combined);
+    const isSameAsAuto = next.last === auto.last && next.first === auto.first;
     setLastName(next.last);
     setFirstName(next.first);
-    setFullInput(`${next.last}${next.first}`);
-    setManualSplit(true);
-    setSplitMethod('manual');
-  }
-
-  function handleManualLastChange(value: string) {
-    setLastName(value);
-    setFullInput(`${value}${firstName}`);
-    setManualSplit(true);
-    setSplitMethod('manual');
-  }
-
-  function handleManualFirstChange(value: string) {
-    setFirstName(value);
-    setFullInput(`${lastName}${value}`);
-    setManualSplit(true);
-    setSplitMethod('manual');
+    setFullInput(isSameAsAuto ? combined : `${next.last} ${next.first}`);
+    setManualSplit(!isSameAsAuto);
+    setSplitMethod(isSameAsAuto ? auto.method : 'manual');
   }
 
   function handleResetAutoSplit() {
@@ -375,6 +378,17 @@ export function App() {
                     </span>
                   ))}
                 </div>
+                <span className="split-preview">
+                  <span>
+                    {t.surnameShort}：{lastName || '-'}
+                  </span>
+                  <span className="footer-sep" aria-hidden="true">
+                    /
+                  </span>
+                  <span>
+                    {t.givenShort}：{firstName || '-'}
+                  </span>
+                </span>
                 {manualSplit ? (
                   <button
                     type="button"
@@ -386,42 +400,6 @@ export function App() {
                 ) : null}
               </div>
             ) : null}
-          </div>
-
-          <div className="input-cell input-cell--manual">
-            <span className="field-label">{t.manualSectionLabel}</span>
-            <div className="manual-pair">
-              <div className="manual-field">
-                <label htmlFor="surname-input" className="mini-label">
-                  {t.surnameShort}
-                </label>
-                <input
-                  id="surname-input"
-                  type="text"
-                  className="name-input name-input--sub"
-                  value={lastName}
-                  onChange={(e) => handleManualLastChange(e.target.value)}
-                  placeholder={t.surnamePlaceholder}
-                  autoComplete="family-name"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="manual-field">
-                <label htmlFor="given-input" className="mini-label">
-                  {t.givenShort}
-                </label>
-                <input
-                  id="given-input"
-                  type="text"
-                  className="name-input name-input--sub"
-                  value={firstName}
-                  onChange={(e) => handleManualFirstChange(e.target.value)}
-                  placeholder={t.givenPlaceholder}
-                  autoComplete="given-name"
-                  spellCheck={false}
-                />
-              </div>
-            </div>
           </div>
 
           <div className="input-cell input-cell--presets">

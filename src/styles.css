@@ -278,7 +278,7 @@ body {
 
 .input-strip {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   border-bottom: 1px solid var(--hairline);
   min-width: 0;
   width: 100%;
@@ -438,6 +438,16 @@ body {
 
 .reset-split-btn:hover {
   color: var(--ink);
+}
+
+.split-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-left: 4px;
 }
 
 .manual-pair {
@@ -1070,13 +1080,16 @@ body {
 /* Responsive breakpoints */
 @media (max-width: 1024px) {
   .input-strip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .input-cell--presets {
-    grid-column: 1 / -1;
+  .input-cell {
     border-right: none;
-    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .input-cell:last-child {
+    border-bottom: none;
   }
 
   .plates-grid {
