@@ -7,6 +7,13 @@ export {
   splitChineseNameAt,
 } from './splitName.ts';
 export { latinPhraseToKatakana, latinWordToKatakana } from './latinToKatakana.ts';
+export {
+  fetchMoedictChar,
+  fetchMoedictForChars,
+  moedictCharUrl,
+  normalizeTonePinyin,
+} from './moedict.ts';
+export type { MoedictEntry, MoedictHeteronym } from './moedict.ts';
 export type { SplitMethod, SplitNameResult } from './splitName.ts';
 export {
   katakanaToHiragana,

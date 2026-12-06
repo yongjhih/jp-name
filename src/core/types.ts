@@ -31,4 +31,5 @@ export interface ConversionResult {
 
 export interface ConvertOptions {
   width?: WidthMode;
+  pinyinOverrides?: Record<string, string>;
 }

@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { convertChineseName } from '../core/converter.ts';
+import { fetchMoedictForChars, type MoedictEntry } from '../core/moedict.ts';
 import {
   isLatinNameInput,
   splitChineseName,
@@ -18,6 +19,7 @@ interface CliArgs {
   width: WidthMode;
   format: OutputFormat;
   reading: ReadingFilter;
+  moedict: boolean;
   interactive: boolean;
   help: boolean;
   version: boolean;
@@ -44,6 +46,7 @@ function printHelp(): void {
       --markdown              快捷輸出 Markdown 表格
       --json                  快捷輸出 JSON
   -r, --reading <mode>        讀音顯示: both | mandarin | onyomi（預設: both）
+      --moedict               查詢萌典（Moedict）注音、破音字與釋義
   -i, --interactive           啟動互動輸入模式
   -v, --version               顯示版本號
   -h, --help                  顯示說明
@@ -64,6 +67,7 @@ function parseArgs(argv: string[]): CliArgs {
     width: 'full',
     format: 'table',
     reading: 'both',
+    moedict: false,
     interactive: false,
     help: false,
     version: false,
@@ -95,6 +99,9 @@ function parseArgs(argv: string[]): CliArgs {
       case '--markdown':
       case '--md':
         parsed.format = 'markdown';
+        break;
+      case '--moedict':
+        parsed.moedict = true;
         break;
       case '-l':
       case '--last':
@@ -205,11 +212,13 @@ function renderResult(
   result: ConversionResult,
   format: OutputFormat,
   reading: ReadingFilter,
+  moedict?: Record<string, MoedictEntry>,
 ): string {
   if (format === 'json') {
+    const extra = moedict ? { moedict } : {};
     if (reading === 'mandarin') {
       return JSON.stringify(
-        { input: result.input, width: result.width, mandarin: result.mandarin },
+        { input: result.input, width: result.width, mandarin: result.mandarin, ...extra },
         null,
         2,
       );
@@ -221,12 +230,13 @@ function renderResult(
           width: result.width,
           onyomi: result.onyomi,
           onyomiFallbackChars: result.onyomiFallbackChars,
+          ...extra,
         },
         null,
         2,
       );
     }
-    return JSON.stringify(result, null, 2);
+    return JSON.stringify({ ...result, ...extra }, null, 2);
   }
 
   const blocks: string[] = [];
@@ -258,6 +268,36 @@ function renderResult(
     blocks.push(
       `備註：「${result.onyomiFallbackChars.join('、')}」未收錄於常用日文漢字音讀表，已以國語式音讀補齊。`,
     );
+  }
+
+  if (moedict && Object.keys(moedict).length > 0) {
+    if (format === 'markdown') {
+      const rows = [
+        '### 萌典（Moedict）注音與釋義',
+        '',
+        '| 字 | 注音／拼音 | 釋義 |',
+        '| --- | --- | --- |',
+      ];
+      for (const entry of Object.values(moedict)) {
+        const readings = entry.heteronyms
+          .slice(0, 3)
+          .map((h) => `${h.bopomofo} (${h.pinyin})`)
+          .join(' / ');
+        const def = (entry.heteronyms[0]?.def ?? '-').replace(/\|/g, '｜');
+        rows.push(`| [${entry.char}](${entry.url}) | ${readings} | ${def} |`);
+      }
+      blocks.push(rows.join('\n'));
+    } else {
+      const lines = ['=== 萌典（Moedict） ==='];
+      for (const entry of Object.values(moedict)) {
+        const readings = entry.heteronyms
+          .slice(0, 3)
+          .map((h) => `${h.bopomofo} (${h.pinyin})`)
+          .join(' / ');
+        lines.push(`${entry.char}\t${readings}\t${entry.url}`);
+      }
+      blocks.push(lines.join('\n'));
+    }
   }
 
   return blocks.join('\n\n');
@@ -312,7 +352,11 @@ async function main(): Promise<void> {
   }
 
   const result = convertChineseName(args.last, args.first, { width: args.width });
-  output.write(`${renderResult(result, args.format, args.reading)}\n`);
+  const moedict =
+    args.moedict && result.hasCjk
+      ? await fetchMoedictForChars(Array.from(`${result.input.last}${result.input.first}`))
+      : undefined;
+  output.write(`${renderResult(result, args.format, args.reading, moedict)}\n`);
 }
 
 main().catch((err: unknown) => {

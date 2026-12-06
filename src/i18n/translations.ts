@@ -82,6 +82,12 @@ export interface Messages {
   skillCopyAria: string;
   footerOffline: string;
   footerUrlHint: string;
+  moedictTitle: string;
+  moedictHint: string;
+  moedictLoading: string;
+  moedictOpen: string;
+  moedictReadingsAria: string;
+  moedictOfflineHint: string;
 }
 
 export const TRANSLATIONS: Record<Locale, Messages> = {
@@ -156,6 +162,12 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     skillCopyAria: '複製 Skill 路徑',
     footerOffline: '100% 離線運算・零外部 API・所有資料僅留存於本機瀏覽器',
     footerUrlHint: '支援 URL 參數 ?name=歐陽國榮 或 ?last=林&first=明軒',
+    moedictTitle: '萌典注音與破音字參考（MOEDICT）',
+    moedictHint: '點擊注音可即時切換該字國語式音讀',
+    moedictLoading: '查詢萌典中…',
+    moedictOpen: '萌典 ↗',
+    moedictReadingsAria: '萌典讀音選擇',
+    moedictOfflineHint: '離線模式・點右上角開啟萌典釋義',
   },
   'zh-CN': {
     docTitle: 'jp-name — 中文姓名转日文姓名（普通话音读 × 日文汉字音读）',
@@ -228,6 +240,12 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     skillCopyAria: '复制 Skill 路径',
     footerOffline: '100% 离线计算・无外部 API・所有数据仅保留在本地浏览器',
     footerUrlHint: '支持 URL 参数 ?name=欧阳国荣 或 ?last=林&first=明轩',
+    moedictTitle: '萌典注音与多音字参考（MOEDICT）',
+    moedictHint: '点击读音可即时切换该字中文音译读音',
+    moedictLoading: '查询萌典中…',
+    moedictOpen: '萌典 ↗',
+    moedictReadingsAria: '萌典读音选择',
+    moedictOfflineHint: '离线模式・点击右上角查看萌典释义',
   },
   ja: {
     docTitle: 'jp-name — 中国語氏名→日本語表記変換（中国語発音 × 漢字音読み）',
@@ -300,6 +318,12 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     skillCopyAria: 'Skillパスをコピー',
     footerOffline: '100% オフライン処理・外部API不要・入力データはブラウザ内のみで処理',
     footerUrlHint: 'URLパラメータ ?name=歐陽國榮 または ?last=林&first=明軒 に対応',
+    moedictTitle: '萌典（Moedict）注音・多音字リファレンス',
+    moedictHint: '注音をクリックすると中国語式音読みを切り替えられます',
+    moedictLoading: '萌典を参照中…',
+    moedictOpen: '萌典 ↗',
+    moedictReadingsAria: '萌典の読み選択',
+    moedictOfflineHint: 'オフライン中・右上のリンクから萌典を開けます',
   },
   en: {
     docTitle: 'jp-name — Chinese to Japanese Name Converter (Mandarin Phonetic × Kanji On\'yomi)',
@@ -372,6 +396,12 @@ export const TRANSLATIONS: Record<Locale, Messages> = {
     skillCopyAria: 'Copy Skill path',
     footerOffline: '100% offline · zero external APIs · all data stays in your browser',
     footerUrlHint: 'Supports URL params ?name=歐陽國榮 or ?last=林&first=明軒',
+    moedictTitle: 'Moedict (萌典) Bopomofo & Polyphone Reference',
+    moedictHint: 'Click any reading to switch that character’s Mandarin phonetic output',
+    moedictLoading: 'Querying Moedict…',
+    moedictOpen: 'Moedict ↗',
+    moedictReadingsAria: 'Moedict reading options',
+    moedictOfflineHint: 'Offline · open Moedict via link above',
   },
 };
 

@@ -58,12 +58,18 @@ const SURNAME_PINYIN_OVERRIDES: Record<string, string[]> = {
   单于: ['chan', 'yu'],
 };
 
-function getPhoneticKatakana(part: string, isSurname: boolean): string {
+function getPhoneticKatakana(
+  part: string,
+  isSurname: boolean,
+  pinyinOverrides?: Record<string, string>,
+): string {
   if (!part) return '';
   if (!hasCjkChars(part)) {
     return latinPhraseToKatakana(part);
   }
-  if (isSurname && SURNAME_PINYIN_OVERRIDES[part]) {
+  const hasOverrideInPart =
+    pinyinOverrides && Array.from(part).some((ch) => Boolean(pinyinOverrides[ch]));
+  if (isSurname && !hasOverrideInPart && SURNAME_PINYIN_OVERRIDES[part]) {
     return SURNAME_PINYIN_OVERRIDES[part].map((s) => pinyinToKatakana(s)).join('');
   }
   const syllables = pinyin(part, {
@@ -79,7 +85,7 @@ function getPhoneticKatakana(part: string, isSurname: boolean): string {
       if (!isCjkChar(ch)) {
         return /[A-Za-z]/.test(ch) ? latinPhraseToKatakana(ch) : ch;
       }
-      const syl = syllables[idx] ?? '';
+      const syl = pinyinOverrides?.[ch] || syllables[idx] || '';
       return pinyinToKatakana(syl);
     })
     .join('');
@@ -191,8 +197,8 @@ export function convertChineseName(
   const kanjiLast = last && hasCjkChars(last) ? toJapaneseKanji(last) : '';
   const kanjiFirst = first && hasCjkChars(first) ? toJapaneseKanji(first) : '';
 
-  const mandarinKataLast = getPhoneticKatakana(last, true);
-  const mandarinKataFirst = getPhoneticKatakana(first, false);
+  const mandarinKataLast = getPhoneticKatakana(last, true, options.pinyinOverrides);
+  const mandarinKataFirst = getPhoneticKatakana(first, false, options.pinyinOverrides);
 
   const fallbackSet = new Set<string>();
   const onyomiKataLast = getOnyomiKatakana(last, true, fallbackSet);

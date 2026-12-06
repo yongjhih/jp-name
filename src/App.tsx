@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CopyButton, copyTextToClipboard } from './components/CopyButton.tsx';
+import { MoedictStrip } from './components/MoedictStrip.tsx';
 import {
   AnnualSealStamp,
   CheckIcon,
@@ -128,6 +129,7 @@ export function App() {
   const [manualSplit, setManualSplit] = useState(initial.manualSplit);
   const [splitMethod, setSplitMethod] = useState<SplitMethod>(initial.splitMethod);
   const [widthMode, setWidthMode] = useState<WidthMode>(initial.width);
+  const [pinyinOverrides, setPinyinOverrides] = useState<Record<string, string>>({});
   const [activeRow, setActiveRow] = useState<RowKey | null>(null);
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle');
 
@@ -140,8 +142,12 @@ export function App() {
   const currentSplitIndex = Array.from(lastName).length;
 
   const result = useMemo(
-    () => convertChineseName(lastName, firstName, { width: widthMode }),
-    [lastName, firstName, widthMode],
+    () =>
+      convertChineseName(lastName, firstName, {
+        width: widthMode,
+        pinyinOverrides,
+      }),
+    [lastName, firstName, widthMode, pinyinOverrides],
   );
 
   useEffect(() => {
@@ -212,6 +218,7 @@ export function App() {
     setFirstName(split.first);
     setManualSplit(split.method === 'space');
     setSplitMethod(split.method);
+    setPinyinOverrides({});
   }
 
   function handleManualBoundary(index: number) {
@@ -257,12 +264,18 @@ export function App() {
     }
   }
 
+  function handleSelectMoedictReading(char: string, normalizedPinyin: string) {
+    if (!normalizedPinyin) return;
+    setPinyinOverrides((prev) => ({ ...prev, [char]: normalizedPinyin }));
+  }
+
   function handleClear() {
     setFullInput('');
     setLastName('');
     setFirstName('');
     setManualSplit(false);
     setSplitMethod('empty');
+    setPinyinOverrides({});
   }
 
   const splitBadgeText =
@@ -543,6 +556,15 @@ export function App() {
             </span>
           ) : null}
         </section>
+
+        {result.hasInput && result.hasCjk ? (
+          <MoedictStrip
+            chars={compactChars}
+            pinyinOverrides={pinyinOverrides}
+            onSelectReading={handleSelectMoedictReading}
+            t={t}
+          />
+        ) : null}
 
         <details className="dev-disclosure">
           <summary className="dev-summary">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { convertChineseName } from './converter.ts';
+import { normalizeTonePinyin } from './moedict.ts';
 
 describe('convertChineseName', () => {
   it('returns "-" placeholders when both inputs are empty', () => {
@@ -73,5 +74,17 @@ describe('convertChineseName', () => {
     expect(res.hasCjk).toBe(false);
     expect(res.mandarin.katakana.last).toMatch(/^[\u30A0-\u30FFー・]+$/);
     expect(res.mandarin.katakana.first).toMatch(/^[\u30A0-\u30FFー・]+$/);
+  });
+
+  it('supports Moedict polyphone pinyinOverrides and tone normalization', () => {
+    expect(normalizeTonePinyin('bó')).toBe('bo');
+    expect(normalizeTonePinyin('bǎi')).toBe('bai');
+    expect(normalizeTonePinyin('lǜ')).toBe('lv');
+
+    const bo = convertChineseName('陳', '柏宇', { pinyinOverrides: { 柏: 'bo' } });
+    expect(bo.mandarin.katakana.first).toBe('ボーユー');
+
+    const bai = convertChineseName('陳', '柏宇', { pinyinOverrides: { 柏: 'bai' } });
+    expect(bai.mandarin.katakana.first).toBe('バイユー');
   });
 });
