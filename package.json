@@ -1,0 +1,43 @@
+{
+  "name": "jp-name",
+  "version": "1.0.0",
+  "description": "Chinese to Japanese name converter (國語式音讀 & 日文漢字音讀) with GitHub Pages /docs, CLI, Docker wrapper, DevContainer, and Agent Skill",
+  "type": "module",
+  "bin": {
+    "jp-name": "./bin/jp-name"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && npm run build:cli",
+    "build:web": "vite build",
+    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "cli": "node ./bin/jp-name"
+  },
+  "keywords": [
+    "japanese-name",
+    "chinese-to-japanese",
+    "katakana",
+    "hiragana",
+    "romaji",
+    "cli",
+    "github-pages"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "pinyin-pro": "^3.26.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^3.0.0"
+  }
+}

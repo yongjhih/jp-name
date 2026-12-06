@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
+const builtCli = resolve(rootDir, 'dist', 'cli.mjs');
+
+if (existsSync(builtCli)) {
+  await import(pathToFileURL(builtCli).href);
+} else {
+  process.stderr.write(
+    'CLI bundle not found at dist/cli.mjs. Run "npm run build:cli" first.\n',
+  );
+  process.exit(1);
+}

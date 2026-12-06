@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T10:41:00Z",
+  "title": "Design System: jp-name",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Graphite Ink",
+        "canonical": "#16181a",
+        "tonalRamp": ["#0c0d0e", "#16181a", "#2b2e31", "#45494e", "#686b70", "#8e9297", "#b9bcc0", "#e6e7e9"]
+      },
+      "seal": {
+        "role": "primary",
+        "displayName": "Periwinkle Seal",
+        "canonical": "#dcddf3",
+        "tonalRamp": ["#2d305c", "#484c8a", "#696eb5", "#8c91d2", "#b3b6e5", "#dcddf3", "#ececf8", "#f6f6fc"]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Uncoated Neutral Ground",
+        "canonical": "#f5f4f6",
+        "tonalRamp": ["#242326", "#464449", "#6c6970", "#95929a", "#bdbbc1", "#dcdbe0", "#f5f4f6", "#faf9fb"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Archival Hairline",
+        "canonical": "#c9c7c4",
+        "tonalRamp": ["#2a2927", "#4c4a47", "#726f6b", "#989590", "#b6b3af", "#c9c7c4", "#dedcd9", "#f2f1ef"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Input", "purpose": "Full-name Chinese text input." },
+      "headline": { "displayName": "Plate Headline", "purpose": "Reading system headings (國語式音讀, 日文漢字音讀)." },
+      "title": { "displayName": "Table Value", "purpose": "Converted Kanji, Hiragana, and Katakana cell values." },
+      "body": { "displayName": "Body", "purpose": "Row labels, subtitles, and developer strip copy." },
+      "label": { "displayName": "Mono Label", "purpose": "Tracked uppercase field labels, headers, and badges." },
+      "romaji": { "displayName": "Tabular Romaji", "purpose": "Monospace Hepburn Romaji values." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-invert", "value": "0.1s ease", "purpose": "Crisp button background/foreground inversion." },
+      { "name": "ease-reticle", "value": "0.25s cubic-bezier(0.19, 1, 0.22, 1)", "purpose": "Registration reticle 90deg rotation on synchronized row focus." },
+      { "name": "stamp-orbit", "value": "25s linear infinite", "purpose": "Slow circular rotation of the letterpress SVG footer stamp (halted under prefers-reduced-motion)." }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1024px" },
+      { "name": "mobile", "value": "600px" },
+      { "name": "table-stack", "value": "460px (container)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Inverted Toggle Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Sharp 0px-radius filled graphite button used for active width mode.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">全形</button>",
+      "css": ".ds-btn-primary { background: var(--ink, #16181a); color: var(--ground, #f5f4f6); border: 1px solid var(--ink, #16181a); border-radius: 0; padding: 8px 14px; min-height: 36px; font-family: \"Roboto Mono\", monospace; font-size: 12px; letter-spacing: 0.08em; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ink, #16181a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Outline Action Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "1px graphite outline button that inverts cleanly on hover.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">分享連結</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: var(--ink, #16181a); border: 1px solid var(--ink, #16181a); border-radius: 0; padding: 8px 14px; min-height: 36px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.1s ease, color 0.1s ease; } .ds-btn-secondary:hover { background: var(--ink, #16181a); color: var(--ground, #f5f4f6); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ink, #16181a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Periwinkle Seal Badge",
+      "kind": "chip",
+      "refersTo": "seal-tag",
+      "description": "Reading system and auto-detection badge in the sole chromatic accent.",
+      "html": "<span class=\"ds-seal-tag\">MANDARIN</span>",
+      "css": ".ds-seal-tag { display: inline-block; background: var(--seal, #dcddf3); color: var(--ink, #16181a); border-radius: 0; padding: 5px 9px; font-family: \"Roboto Mono\", monospace; font-size: 11px; letter-spacing: 0.14em; }"
+    },
+    {
+      "name": "Hairline Name Input",
+      "kind": "input",
+      "description": "Borderless uncoated input with a 1px bottom hairline that thickens to 2px ink on focus.",
+      "html": "<input type=\"text\" class=\"ds-name-input\" value=\"歐陽國榮\" placeholder=\"例如：林明軒、歐陽國榮\" />",
+      "css": ".ds-name-input { width: 100%; border: none; border-bottom: 1px solid var(--hairline, #c9c7c4); background: transparent; color: var(--ink, #16181a); font-size: 28px; font-weight: 500; padding: 4px 0 6px; border-radius: 0; caret-color: var(--ink, #16181a); } .ds-name-input:focus { outline: none; border-bottom: 2px solid var(--ink, #16181a); padding-bottom: 5px; }"
+    },
+    {
+      "name": "Manual Split Boundary Picker",
+      "kind": "custom",
+      "description": "Interactive surname/given-name character tokens with clickable 1px boundary dividers.",
+      "html": "<div class=\"ds-split\"><span class=\"ds-ch ds-last\">歐</span><button type=\"button\" class=\"ds-div\">|</button><span class=\"ds-ch ds-last\">陽</span><button type=\"button\" class=\"ds-div ds-active\">|</button><span class=\"ds-ch\">國</span><button type=\"button\" class=\"ds-div\">|</button><span class=\"ds-ch\">榮</span></div>",
+      "css": ".ds-split { display: inline-flex; align-items: center; gap: 2px; } .ds-ch { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 26px; font-size: 14px; font-weight: 500; } .ds-last { background: rgba(220, 221, 243, 0.42); } .ds-div { border: 1px solid var(--hairline, #c9c7c4); background: transparent; color: var(--ink-muted, #52555a); font-family: \"Roboto Mono\", monospace; font-size: 12px; min-width: 24px; height: 26px; cursor: pointer; } .ds-div:hover { border-color: var(--ink, #16181a); color: var(--ink, #16181a); } .ds-active { background: var(--ink, #16181a); border-color: var(--ink, #16181a); color: var(--ground, #f5f4f6); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Uncoated Annual Plate Sheet",
+    "overview": "jp-name treats Chinese-to-Japanese name conversion as a single continuous uncoated paper plate sheet divided by 1px registration hairlines. Rather than wrapping forms and outputs in rounded SaaS cards or drop-shadowed panels, every functional zone—header controls, full-name input with manual boundary controls, side-by-side Mandarin and On'yomi reading tables, and CLI/Docker/Skill references—sits flush on the same architectural grid.",
+    "keyCharacteristics": [
+      "Continuous uncoated near-white sheet with subtle paper grain and edge temperature drift",
+      "Strict 1px hairline grid with zero rounded corners (0px) and zero drop shadows",
+      "Crisp inverted #16181a / #f5f4f6 primary controls and 1px outline secondary controls",
+      "Single periwinkle seal accent (#dcddf3) for reading badges, selected presets, synchronized row washes, and the rotating letterpress footer stamp",
+      "Paired grotesque CJK/Latin typography (Archivo, Noto Sans TC, Noto Sans JP) with tracked uppercase Roboto Mono tokens and tabular Romaji"
+    ],
+    "rules": [
+      { "name": "The One Seal Rule", "body": "Periwinkle (#dcddf3) is the only chromatic accent on the sheet; it marks active state, reading identity, and copy confirmation while all structural chrome stays in graphite ink and hairlines.", "section": "colors" },
+      { "name": "The No-Kicker Rule", "body": "Headings stand directly without eyebrow or kicker labels above them.", "section": "typography" },
+      { "name": "The Opaque Paper Rule", "body": "Sticky bars and controls sit on opaque uncoated ground (#f5f4f6), never translucent glass or blur.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do preserve the continuous 1px #c9c7c4 hairline grid and 0px square geometry across every new section or control.",
+      "Do keep minmax(0, 1fr) and min-width: 0 on all grid tracks and flex children so 390px mobile viewports never clip horizontally.",
+      "Do theme browser surfaces (::selection, caret-color, :focus-visible, scrollbars) from #dcddf3 and #16181a."
+    ],
+    "donts": [
+      "Don't introduce rounded cards, drop shadows, or backdrop-filter blur onto the uncoated paper sheet.",
+      "Don't add eyebrow/kicker labels above headings or decorative section numbers (01 / 02 / 03).",
+      "Don't hide copy controls completely (opacity: 0) on mobile or touch screens."
+    ]
+  }
+}
