@@ -4,12 +4,13 @@ import {
   moedictCharUrl,
   type MoedictEntry,
 } from '../core/moedict.ts';
-import type { Messages } from '../i18n/translations.ts';
+import type { Locale, Messages } from '../i18n/translations.ts';
 
 interface MoedictStripProps {
   chars: string[];
   pinyinOverrides: Record<string, string>;
   onSelectReading: (char: string, normalizedPinyin: string) => void;
+  locale: Locale;
   t: Messages;
 }
 
@@ -17,6 +18,7 @@ export function MoedictStrip({
   chars,
   pinyinOverrides,
   onSelectReading,
+  locale,
   t,
 }: MoedictStripProps) {
   const cjkChars = Array.from(
@@ -108,9 +110,33 @@ export function MoedictStrip({
                       );
                     })}
                   </div>
-                  {entry.heteronyms[0]?.def ? (
+                  {locale === 'en' && entry.translations.en.length > 0 ? (
+                    <p className="moedict-def" lang="en">
+                      {entry.translations.en.slice(0, 3).join('; ')}
+                    </p>
+                  ) : entry.heteronyms[0]?.def ? (
                     <p className="moedict-def" lang="zh-Hant">
                       {entry.heteronyms[0].def}
+                    </p>
+                  ) : null}
+                  {locale !== 'en' && entry.translations.en.length > 0 ? (
+                    <p className="moedict-gloss" lang="en">
+                      EN: {entry.translations.en.slice(0, 2).join('; ')}
+                    </p>
+                  ) : null}
+                  {locale === 'en' &&
+                  (entry.translations.fr.length > 0 || entry.translations.de.length > 0) ? (
+                    <p className="moedict-gloss">
+                      {[
+                        entry.translations.fr.length > 0
+                          ? `FR: ${entry.translations.fr.slice(0, 2).join(', ')}`
+                          : '',
+                        entry.translations.de.length > 0
+                          ? `DE: ${entry.translations.de.slice(0, 1).join(', ')}`
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
                   ) : null}
                 </>

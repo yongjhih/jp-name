@@ -273,10 +273,10 @@ function renderResult(
   if (moedict && Object.keys(moedict).length > 0) {
     if (format === 'markdown') {
       const rows = [
-        '### 萌典（Moedict）注音與釋義',
+        '### 萌典（Moedict）注音與多語釋義',
         '',
-        '| 字 | 注音／拼音 | 釋義 |',
-        '| --- | --- | --- |',
+        '| 字 | 注音／拼音 | 中文釋義 | English |',
+        '| --- | --- | --- | --- |',
       ];
       for (const entry of Object.values(moedict)) {
         const readings = entry.heteronyms
@@ -284,7 +284,11 @@ function renderResult(
           .map((h) => `${h.bopomofo} (${h.pinyin})`)
           .join(' / ');
         const def = (entry.heteronyms[0]?.def ?? '-').replace(/\|/g, '｜');
-        rows.push(`| [${entry.char}](${entry.url}) | ${readings} | ${def} |`);
+        const en =
+          entry.translations.en.length > 0
+            ? entry.translations.en.slice(0, 2).join('; ').replace(/\|/g, '｜')
+            : '-';
+        rows.push(`| [${entry.char}](${entry.url}) | ${readings} | ${def} | ${en} |`);
       }
       blocks.push(rows.join('\n'));
     } else {

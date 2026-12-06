@@ -562,6 +562,7 @@ export function App() {
             chars={compactChars}
             pinyinOverrides={pinyinOverrides}
             onSelectReading={handleSelectMoedictReading}
+            locale={locale}
             t={t}
           />
         ) : null}

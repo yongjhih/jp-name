@@ -983,6 +983,17 @@ body {
   overflow: hidden;
 }
 
+.moedict-gloss {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Collapsible developer disclosure (closed by default for general public) */
 .dev-disclosure {
   border-bottom: 1px solid var(--hairline);
