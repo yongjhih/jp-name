@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --ground: #f5f4f6;
   --ground-warm: #faf6f5;
   --ground-cool: #eef3ef;
@@ -8,10 +9,29 @@
   --hairline: #c9c7c4;
   --hairline-soft: #dedcd9;
   --seal: #dcddf3;
+  --seal-ink: #16181a;
   --seal-tint: rgba(220, 221, 243, 0.42);
   --surface-hover: rgba(22, 24, 26, 0.035);
+  --grain-opacity: 0.032;
   --font-sans: "Archivo", "Noto Sans TC", "Noto Sans JP", system-ui, -apple-system, sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #141618;
+  --ground-warm: #1a1718;
+  --ground-cool: #131817;
+  --ink: #ecebe8;
+  --ink-muted: #a3a6ab;
+  --ink-subtle: #7d8187;
+  --hairline: #33363a;
+  --hairline-soft: #25282c;
+  --seal: #2f3254;
+  --seal-ink: #e4e5fb;
+  --seal-tint: rgba(140, 145, 210, 0.16);
+  --surface-hover: rgba(236, 235, 232, 0.06);
+  --grain-opacity: 0.045;
 }
 
 *,
@@ -45,7 +65,7 @@ body {
 
 ::selection {
   background: var(--seal);
-  color: var(--ink);
+  color: var(--seal-ink);
 }
 
 :focus-visible {
@@ -86,7 +106,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  opacity: 0.032;
+  opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -136,7 +156,8 @@ body {
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .width-toggle {
@@ -185,6 +206,51 @@ body {
 }
 
 .toolbar-btn:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.lang-select {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 28px 0 11px;
+  min-height: 36px;
+  border-radius: 0;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color 0.1s ease;
+}
+
+.lang-select:hover {
+  border-color: var(--ink);
+}
+
+.icon-toolbar-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+.icon-toolbar-btn:hover {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--ground);
 }
@@ -281,7 +347,7 @@ body {
   letter-spacing: 0.1em;
   padding: 2px 7px;
   background: var(--seal);
-  color: var(--ink);
+  color: var(--seal-ink);
 }
 
 .split-badge.is-manual {
@@ -445,6 +511,7 @@ body {
 .preset-btn.is-selected {
   background: var(--seal);
   border-color: var(--ink);
+  color: var(--seal-ink);
   font-weight: 500;
 }
 
@@ -529,7 +596,7 @@ body {
   letter-spacing: 0.14em;
   padding: 5px 9px;
   background: var(--seal);
-  color: var(--ink);
+  color: var(--seal-ink);
 }
 
 .action-btn {
@@ -709,7 +776,7 @@ body {
 .copy-btn[data-copied] {
   border-color: var(--ink);
   background: var(--seal);
-  color: var(--ink);
+  color: var(--seal-ink);
 }
 
 .copy-btn:disabled {
@@ -757,11 +824,67 @@ body {
   color: var(--ink-muted);
 }
 
-/* Below-the-fold ecosystem strip */
+/* Collapsible developer disclosure (closed by default for general public) */
+.dev-disclosure {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.dev-summary {
+  list-style: none;
+  padding: 16px clamp(20px, 3.2vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dev-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dev-summary:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.dev-summary-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dev-summary-hint {
+  font-size: 11px;
+  color: var(--ink-subtle);
+}
+
+.dev-chevron {
+  transition: transform 0.18s ease;
+}
+
+.dev-disclosure[open] .dev-chevron {
+  transform: rotate(90deg);
+}
+
+.dev-disclosure[open] .dev-summary {
+  border-bottom: 1px solid var(--hairline-soft);
+  color: var(--ink);
+}
+
+.dev-disclosure[open] .dev-summary-hint {
+  opacity: 0;
+}
+
+/* Below-the-fold ecosystem strip (inside collapsible disclosure) */
 .ecosystem-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid var(--hairline);
 }
 
 .eco-cell {

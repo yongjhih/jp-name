@@ -29,6 +29,8 @@ interface CopyButtonProps {
   value: string;
   ariaLabel: string;
   label?: string;
+  copiedText?: string;
+  failedText?: string;
   variant?: 'cell' | 'toolbar' | 'inline';
   disabled?: boolean;
 }
@@ -37,6 +39,8 @@ export function CopyButton({
   value,
   ariaLabel,
   label,
+  copiedText = '已複製',
+  failedText = '複製失敗',
   variant = 'cell',
   disabled = false,
 }: CopyButtonProps) {
@@ -63,7 +67,7 @@ export function CopyButton({
     const ok = await copyTextToClipboard(value);
     setStatus(ok ? 'copied' : 'failed');
 
-    let msg = ok ? '已複製' : '複製失敗';
+    let msg = ok ? copiedText : failedText;
     if (msg === lastAnnouncedMessage) {
       msg += '\u00A0';
     }
@@ -90,7 +94,7 @@ export function CopyButton({
       >
         {status === 'copied' ? <CheckIcon /> : <CopyIcon />}
         {label ? (
-          <span>{status === 'copied' ? '已複製' : status === 'failed' ? '失敗' : label}</span>
+          <span>{status === 'copied' ? copiedText : status === 'failed' ? failedText : label}</span>
         ) : null}
       </button>
       <span className="copy-tip" role="status">

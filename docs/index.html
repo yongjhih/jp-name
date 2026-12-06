@@ -14,8 +14,19 @@
       href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-q1Q6ieqb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bz5sooGH.css">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('jp-name-theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-DhGZD7n1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B-KIkMjM.css">
   </head>
   <body>
     <div id="root"></div>

@@ -11,6 +11,11 @@ colors:
   ink-subtle: "#686b70"
   hairline: "#c9c7c4"
   hairline-soft: "#dedcd9"
+  dark-ground: "#141618"
+  dark-ink: "#ecebe8"
+  dark-hairline: "#33363a"
+  dark-seal: "#2f3254"
+  dark-seal-ink: "#e4e5fb"
 typography:
   display:
     fontFamily: "Archivo, Noto Sans TC, Noto Sans JP, system-ui, -apple-system, sans-serif"
@@ -104,6 +109,12 @@ An uncoated print palette built from warm-to-cool near-white stock, deep graphit
 - **Subtle Graphite** (`#686b70`): Input placeholders, empty `-` table cells, and resting registration reticles.
 - **Archival Hairline** (`#c9c7c4`): 1px structural borders dividing header, input strip, twin plates, and ecosystem columns.
 - **Soft Hairline** (`#dedcd9`): 1px interior table row rules and inline command dividers.
+
+### Dark Theme (`[data-theme="dark"]`)
+- **Charcoal Stock Ground** (`#141618`, drifting warm `#1a1718` to cool `#131817`): Uncoated dark archival ground without blue-black slate tint.
+- **Off-White Ink** (`#ecebe8`) & **Muted Ink** (`#a3a6ab`): High-contrast primary and secondary text.
+- **Dark Hairline** (`#33363a`) & **Dark Soft Hairline** (`#25282c`): 1px structural grid rules.
+- **Dark Periwinkle Seal** (`#2f3254` with `#e4e5fb` seal ink): Preserves the single-accent seal identity at WCAG AAA contrast on dark stock.
 
 ### Named Rules
 **The One Seal Rule.** Periwinkle (`#dcddf3`) is the only chromatic accent on the sheet; it marks active state, reading identity, and copy confirmation while all structural chrome stays in graphite ink and hairlines.

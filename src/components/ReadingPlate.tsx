@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReadingTable } from '../core/types.ts';
+import type { Messages } from '../i18n/translations.ts';
 import { CopyButton } from './CopyButton.tsx';
 import { SpeakerIcon } from './Icons.tsx';
 
@@ -14,18 +15,8 @@ interface ReadingPlateProps {
   activeRow: RowKey | null;
   onRowFocus: (row: RowKey | null) => void;
   fallbackChars?: string[];
+  t: Messages;
 }
-
-const ROWS: Array<{
-  key: RowKey;
-  label: string;
-  isRomaji?: boolean;
-}> = [
-  { key: 'kanji', label: '日文漢字' },
-  { key: 'hiragana', label: '平假名（ひらがな）' },
-  { key: 'katakana', label: '片假名（カタカナ）' },
-  { key: 'romaji', label: '日文羅馬字（ローマ字）', isRomaji: true },
-];
 
 export function ReadingPlate({
   title,
@@ -36,6 +27,7 @@ export function ReadingPlate({
   activeRow,
   onRowFocus,
   fallbackChars = [],
+  t,
 }: ReadingPlateProps) {
   const [speaking, setSpeaking] = useState(false);
   const canSpeak =
@@ -43,6 +35,13 @@ export function ReadingPlate({
     'speechSynthesis' in window &&
     hasInput &&
     reading.fullHiragana !== '-';
+
+  const rows: Array<{ key: RowKey; label: string; isRomaji?: boolean }> = [
+    { key: 'kanji', label: t.rowKanji },
+    { key: 'hiragana', label: t.rowHiragana },
+    { key: 'katakana', label: t.rowKatakana },
+    { key: 'romaji', label: t.rowRomaji, isRomaji: true },
+  ];
 
   function handleSpeak() {
     if (!canSpeak) return;
@@ -78,15 +77,17 @@ export function ReadingPlate({
             className={`action-btn${speaking ? ' is-speaking' : ''}`}
             onClick={handleSpeak}
             disabled={!canSpeak}
-            aria-label={`朗讀${title}日文發音`}
+            aria-label={t.speakAria(title)}
           >
             <SpeakerIcon />
-            <span>{speaking ? '朗讀中' : '朗讀'}</span>
+            <span>{speaking ? t.speaking : t.speak}</span>
           </button>
           <CopyButton
             value={reading.fullKatakana}
-            ariaLabel={`複製${title}完整片假名`}
-            label="複製片假名"
+            ariaLabel={t.copyKatakanaAria(title)}
+            label={t.copyKatakana}
+            copiedText={t.copied}
+            failedText={t.copyFailed}
             variant="toolbar"
             disabled={!hasInput}
           />
@@ -103,18 +104,18 @@ export function ReadingPlate({
           <thead>
             <tr>
               <th scope="col" className="col-field">
-                欄位
+                {t.colField}
               </th>
               <th scope="col" className="col-last">
-                姓
+                {t.colSurname}
               </th>
               <th scope="col" className="col-first">
-                名
+                {t.colGiven}
               </th>
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((row) => {
+            {rows.map((row) => {
               const pair = reading[row.key];
               const isHighlighted = activeRow === row.key;
               return (
@@ -129,7 +130,7 @@ export function ReadingPlate({
                   <th scope="row" className="row-label">
                     {row.label}
                   </th>
-                  <td className="value-cell" data-col="姓">
+                  <td className="value-cell" data-col={t.colSurname}>
                     <div className="cell-inner">
                       <span
                         className={`cell-value${pair.last === '-' ? ' is-empty' : ''}`}
@@ -140,13 +141,15 @@ export function ReadingPlate({
                       {pair.last !== '-' ? (
                         <CopyButton
                           value={pair.last}
-                          ariaLabel={`複製${title}${row.label}姓氏：${pair.last}`}
+                          ariaLabel={t.copyCellAria(title, row.label, t.colSurname, pair.last)}
+                          copiedText={t.copied}
+                          failedText={t.copyFailed}
                           variant="cell"
                         />
                       ) : null}
                     </div>
                   </td>
-                  <td className="value-cell" data-col="名">
+                  <td className="value-cell" data-col={t.colGiven}>
                     <div className="cell-inner">
                       <span
                         className={`cell-value${pair.first === '-' ? ' is-empty' : ''}`}
@@ -157,7 +160,9 @@ export function ReadingPlate({
                       {pair.first !== '-' ? (
                         <CopyButton
                           value={pair.first}
-                          ariaLabel={`複製${title}${row.label}名字：${pair.first}`}
+                          ariaLabel={t.copyCellAria(title, row.label, t.colGiven, pair.first)}
+                          copiedText={t.copied}
+                          failedText={t.copyFailed}
                           variant="cell"
                         />
                       ) : null}
@@ -172,7 +177,7 @@ export function ReadingPlate({
 
       {fallbackChars.length > 0 ? (
         <p className="plate-footnote" role="note">
-          備註：「{fallbackChars.join('、')}」未收錄於常用日文漢字音讀表，已自動以國語式音讀補齊。
+          {t.fallbackNote(fallbackChars)}
         </p>
       ) : null}
     </section>

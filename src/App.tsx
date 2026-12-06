@@ -3,9 +3,12 @@ import { CopyButton, copyTextToClipboard } from './components/CopyButton.tsx';
 import {
   AnnualSealStamp,
   CheckIcon,
+  ChevronIcon,
   ClearIcon,
   CrosshairMark,
   LinkIcon,
+  MoonIcon,
+  SunIcon,
 } from './components/Icons.tsx';
 import { ReadingPlate, type RowKey } from './components/ReadingPlate.tsx';
 import { convertChineseName } from './core/converter.ts';
@@ -15,6 +18,14 @@ import {
   type SplitMethod,
 } from './core/splitName.ts';
 import type { WidthMode } from './core/types.ts';
+import {
+  detectInitialLocale,
+  LOCALE_OPTIONS,
+  TRANSLATIONS,
+  type Locale,
+} from './i18n/translations.ts';
+
+type ThemeMode = 'light' | 'dark';
 
 interface Preset {
   full: string;
@@ -35,6 +46,19 @@ interface InitialNameState {
   manualSplit: boolean;
   splitMethod: SplitMethod;
   width: WidthMode;
+}
+
+function detectInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const attr = document.documentElement.dataset.theme;
+  if (attr === 'dark' || attr === 'light') return attr;
+  try {
+    const saved = window.localStorage.getItem('jp-name-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function readInitialState(): InitialNameState {
@@ -95,6 +119,8 @@ function readInitialState(): InitialNameState {
 
 export function App() {
   const initial = useMemo(() => readInitialState(), []);
+  const [locale, setLocale] = useState<Locale>(() => detectInitialLocale());
+  const [theme, setTheme] = useState<ThemeMode>(() => detectInitialTheme());
   const [fullInput, setFullInput] = useState(initial.fullInput);
   const [lastName, setLastName] = useState(initial.lastName);
   const [firstName, setFirstName] = useState(initial.firstName);
@@ -103,6 +129,8 @@ export function App() {
   const [widthMode, setWidthMode] = useState<WidthMode>(initial.width);
   const [activeRow, setActiveRow] = useState<RowKey | null>(null);
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle');
+
+  const t = TRANSLATIONS[locale];
 
   const compactChars = useMemo(
     () => Array.from(`${lastName}${firstName}`.replace(/[\s　]+/g, '')),
@@ -114,6 +142,27 @@ export function App() {
     () => convertChineseName(lastName, firstName, { width: widthMode }),
     [lastName, firstName, widthMode],
   );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem('jp-name-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = locale;
+    document.title = t.docTitle;
+    try {
+      window.localStorage.setItem('jp-name-locale', locale);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [locale, t.docTitle]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -181,7 +230,9 @@ export function App() {
   }
 
   async function handleShareUrl() {
-    const ok = await copyTextToClipboard(window.location.href);
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', locale);
+    const ok = await copyTextToClipboard(url.toString());
     if (ok) {
       setShareState('copied');
       window.setTimeout(() => setShareState('idle'), 1800);
@@ -198,10 +249,10 @@ export function App() {
 
   const splitBadgeText =
     splitMethod === 'compound'
-      ? '自動偵測複姓'
+      ? t.splitAutoCompound
       : splitMethod === 'manual' || splitMethod === 'space'
-        ? '手動分隔'
-        : '自動偵測';
+        ? t.splitManual
+        : t.splitAuto;
 
   return (
     <div className="sheet">
@@ -213,19 +264,19 @@ export function App() {
             <span className="brand-sep" aria-hidden="true">
               /
             </span>
-            <span>中文姓名轉日文姓名</span>
+            <span>{t.brandSubtitle}</span>
           </h1>
         </div>
 
-        <div className="top-controls" role="toolbar" aria-label="格式與分享控制">
-          <div className="width-toggle" role="group" aria-label="片假名寬度">
+        <div className="top-controls" role="toolbar" aria-label={t.widthGroupLabel}>
+          <div className="width-toggle" role="group" aria-label={t.widthGroupLabel}>
             <button
               type="button"
               className={`seg-btn${widthMode === 'full' ? ' is-active' : ''}`}
               aria-pressed={widthMode === 'full'}
               onClick={() => setWidthMode('full')}
             >
-              全形
+              {t.widthFull}
             </button>
             <button
               type="button"
@@ -233,7 +284,7 @@ export function App() {
               aria-pressed={widthMode === 'half'}
               onClick={() => setWidthMode('half')}
             >
-              半形
+              {t.widthHalf}
             </button>
           </div>
 
@@ -243,17 +294,40 @@ export function App() {
             onClick={handleShareUrl}
           >
             {shareState === 'copied' ? <CheckIcon /> : <LinkIcon />}
-            <span>{shareState === 'copied' ? '已複製連結' : '分享連結'}</span>
+            <span>{shareState === 'copied' ? t.shareCopied : t.shareUrl}</span>
+          </button>
+
+          <select
+            className="lang-select"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            aria-label={t.langLabel}
+          >
+            {LOCALE_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className="icon-toolbar-btn"
+            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
+            title={theme === 'dark' ? t.themeToLight : t.themeToDark}
+          >
+            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
       </header>
 
       <main className="main-content">
-        <section className="input-strip" aria-label="輸入中文姓名與分隔設定">
+        <section className="input-strip" aria-label={t.inputSectionLabel}>
           <div className="input-cell input-cell--full">
             <div className="preset-head">
               <label htmlFor="fullname-input" className="field-label">
-                中文全名 / FULL NAME（自動偵測姓氏）
+                {t.fullNameLabel}
               </label>
               {result.hasInput ? (
                 <span className={`split-badge${manualSplit ? ' is-manual' : ''}`}>
@@ -267,14 +341,14 @@ export function App() {
               className="name-input"
               value={fullInput}
               onChange={(e) => handleFullNameChange(e.target.value)}
-              placeholder="例如：林明軒、歐陽國榮"
+              placeholder={t.fullNamePlaceholder}
               autoComplete="name"
               spellCheck={false}
             />
 
             {compactChars.length >= 2 ? (
-              <div className="split-picker" role="group" aria-label="點擊字元間的分隔點手動調整姓氏與名字">
-                <span className="split-picker-label">點擊調整分隔：</span>
+              <div className="split-picker" role="group" aria-label={t.splitPickerGroupAria}>
+                <span className="split-picker-label">{t.splitPickerLabel}</span>
                 <div className="split-tokens">
                   {compactChars.map((ch, idx) => (
                     <span key={`${ch}-${idx}`} className="split-token-pair">
@@ -289,8 +363,11 @@ export function App() {
                           className={`split-divider${currentSplitIndex === idx + 1 ? ' is-active' : ''}`}
                           onClick={() => handleManualBoundary(idx + 1)}
                           aria-pressed={currentSplitIndex === idx + 1}
-                          aria-label={`在「${compactChars.slice(0, idx + 1).join('')}」與「${compactChars.slice(idx + 1).join('')}」之間分隔`}
-                          title="點擊此處分隔姓與名"
+                          aria-label={t.splitBoundaryAria(
+                            compactChars.slice(0, idx + 1).join(''),
+                            compactChars.slice(idx + 1).join(''),
+                          )}
+                          title={t.splitBoundaryTitle}
                         >
                           |
                         </button>
@@ -304,7 +381,7 @@ export function App() {
                     className="reset-split-btn"
                     onClick={handleResetAutoSplit}
                   >
-                    恢復自動
+                    {t.resetAutoSplit}
                   </button>
                 ) : null}
               </div>
@@ -312,11 +389,11 @@ export function App() {
           </div>
 
           <div className="input-cell input-cell--manual">
-            <span className="field-label">手動微調 / SURNAME &amp; GIVEN</span>
+            <span className="field-label">{t.manualSectionLabel}</span>
             <div className="manual-pair">
               <div className="manual-field">
                 <label htmlFor="surname-input" className="mini-label">
-                  姓
+                  {t.surnameShort}
                 </label>
                 <input
                   id="surname-input"
@@ -324,14 +401,14 @@ export function App() {
                   className="name-input name-input--sub"
                   value={lastName}
                   onChange={(e) => handleManualLastChange(e.target.value)}
-                  placeholder="林"
+                  placeholder={t.surnamePlaceholder}
                   autoComplete="family-name"
                   spellCheck={false}
                 />
               </div>
               <div className="manual-field">
                 <label htmlFor="given-input" className="mini-label">
-                  名
+                  {t.givenShort}
                 </label>
                 <input
                   id="given-input"
@@ -339,7 +416,7 @@ export function App() {
                   className="name-input name-input--sub"
                   value={firstName}
                   onChange={(e) => handleManualFirstChange(e.target.value)}
-                  placeholder="明軒"
+                  placeholder={t.givenPlaceholder}
                   autoComplete="given-name"
                   spellCheck={false}
                 />
@@ -349,7 +426,7 @@ export function App() {
 
           <div className="input-cell input-cell--presets">
             <div className="preset-head">
-              <span className="field-label">常用範例 / PRESETS</span>
+              <span className="field-label">{t.presetsLabel}</span>
               {result.hasInput ? (
                 <button
                   type="button"
@@ -357,7 +434,7 @@ export function App() {
                   onClick={handleClear}
                 >
                   <ClearIcon />
-                  <span>清空</span>
+                  <span>{t.clear}</span>
                 </button>
               ) : null}
             </div>
@@ -381,31 +458,33 @@ export function App() {
 
         <section
           className="plates-grid"
-          aria-label="日文姓名轉換對照結果"
+          aria-label={t.resultsAria}
         >
           <span className="junction-mark junction-mark--top" aria-hidden="true">
             <CrosshairMark active={activeRow !== null} />
           </span>
 
           <ReadingPlate
-            title="國語式音讀"
-            subtitle="依中文發音轉寫・日本訂房、訂餐廳、旅遊表單常用"
-            plateCode="MANDARIN"
+            title={t.mandarinTitle}
+            subtitle={t.mandarinSubtitle}
+            plateCode={t.mandarinCode}
             reading={result.mandarin}
             hasInput={result.hasInput}
             activeRow={activeRow}
             onRowFocus={setActiveRow}
+            t={t}
           />
 
           <ReadingPlate
-            title="日文漢字音讀"
-            subtitle="依日文漢字音読み・正式戶籍與日本會員註冊常見"
-            plateCode="ON'YOMI"
+            title={t.onyomiTitle}
+            subtitle={t.onyomiSubtitle}
+            plateCode={t.onyomiCode}
             reading={result.onyomi}
             hasInput={result.hasInput}
             activeRow={activeRow}
             onRowFocus={setActiveRow}
             fallbackChars={result.onyomiFallbackChars}
+            t={t}
           />
 
           <span
@@ -416,61 +495,71 @@ export function App() {
           </span>
         </section>
 
-        <section className="ecosystem-strip" aria-label="CLI、Docker 與 Agent Skill 整合">
-          <div className="eco-cell">
-            <h2 className="eco-title">CLI 指令列</h2>
-            <p className="eco-desc">
-              與網頁版共用同一套離線轉換核心，支援自動偵測複姓與手動分隔、Markdown 與 JSON 輸出。
-            </p>
-            <div className="code-row">
-              <code>jp-name 歐陽國榮 --format markdown</code>
-              <CopyButton
-                value="jp-name 歐陽國榮 --format markdown"
-                ariaLabel="複製 CLI 指令"
-                variant="inline"
-              />
-            </div>
-          </div>
+        <details className="dev-disclosure">
+          <summary className="dev-summary">
+            <span className="dev-summary-left">
+              <ChevronIcon className="dev-chevron" />
+              <span>{t.devToggleLabel}</span>
+            </span>
+            <span className="dev-summary-hint">{t.devToggleHint}</span>
+          </summary>
 
-          <div className="eco-cell">
-            <h2 className="eco-title">Docker Wrapper &amp; DevContainer</h2>
-            <p className="eco-desc">
-              免安裝本機 Node.js 直接以容器執行，並附完整 VS Code / GitHub Codespaces 設定。
-            </p>
-            <div className="code-row">
-              <code>./docker-wrapper 林明軒 --json</code>
-              <CopyButton
-                value="./docker-wrapper 林明軒 --json"
-                ariaLabel="複製 Docker Wrapper 指令"
-                variant="inline"
-              />
+          <section className="ecosystem-strip" aria-label={t.devToggleLabel}>
+            <div className="eco-cell">
+              <h2 className="eco-title">{t.cliTitle}</h2>
+              <p className="eco-desc">{t.cliDesc}</p>
+              <div className="code-row">
+                <code>jp-name 歐陽國榮 --format markdown</code>
+                <CopyButton
+                  value="jp-name 歐陽國榮 --format markdown"
+                  ariaLabel={t.cliCopyAria}
+                  copiedText={t.copied}
+                  failedText={t.copyFailed}
+                  variant="inline"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="eco-cell">
-            <h2 className="eco-title">Agent Skill</h2>
-            <p className="eco-desc">
-              內建標準 SKILL.md 規範，讓 AI Agent 直接查詢或轉換中文姓名為日文假名與羅馬字。
-            </p>
-            <div className="code-row">
-              <code>skills/jp-name/SKILL.md</code>
-              <CopyButton
-                value="skills/jp-name/SKILL.md"
-                ariaLabel="複製 Skill 路徑"
-                variant="inline"
-              />
+            <div className="eco-cell">
+              <h2 className="eco-title">{t.dockerTitle}</h2>
+              <p className="eco-desc">{t.dockerDesc}</p>
+              <div className="code-row">
+                <code>./docker-wrapper 林明軒 --json</code>
+                <CopyButton
+                  value="./docker-wrapper 林明軒 --json"
+                  ariaLabel={t.dockerCopyAria}
+                  copiedText={t.copied}
+                  failedText={t.copyFailed}
+                  variant="inline"
+                />
+              </div>
             </div>
-          </div>
-        </section>
+
+            <div className="eco-cell">
+              <h2 className="eco-title">{t.skillTitle}</h2>
+              <p className="eco-desc">{t.skillDesc}</p>
+              <div className="code-row">
+                <code>skills/jp-name/SKILL.md</code>
+                <CopyButton
+                  value="skills/jp-name/SKILL.md"
+                  ariaLabel={t.skillCopyAria}
+                  copiedText={t.copied}
+                  failedText={t.copyFailed}
+                  variant="inline"
+                />
+              </div>
+            </div>
+          </section>
+        </details>
       </main>
 
       <footer className="sheet-footer">
         <div className="footer-meta">
-          <span>100% 離線運算・零外部 API・所有資料僅留存於本機瀏覽器</span>
+          <span>{t.footerOffline}</span>
           <span className="footer-sep" aria-hidden="true">
             ·
           </span>
-          <span>支援 URL 參數 ?name=歐陽國榮 或 ?last=林&amp;first=明軒</span>
+          <span>{t.footerUrlHint}</span>
         </div>
         <div className="footer-stamp-wrap">
           <AnnualSealStamp />
