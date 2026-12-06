@@ -14,7 +14,9 @@
 - 100% 離線運算，無需後端 API
 - **自動偵測單姓與複姓**（支援 `歐陽`、`司馬`、`諸葛`、`范姜`、`張簡` 等繁簡體複姓與台灣雙姓），若辨認有誤可直接點擊字元間的 `|` 分隔點或手動微調「姓／名」欄位
 - 支援一鍵複製（單格與完整片假名）、全形／半形切換、日文語音朗讀（Web Speech API `ja-JP`）、以及 URL 參數分享（`?name=歐陽國榮` 或 `?last=林&first=明軒&width=full`）
-- 在 GitHub Repository Settings → Pages 選擇 `Deploy from a branch`，Branch 選 `main`、資料夾選 `/docs` 即可上線
+- 支援兩種 GitHub Pages 部署方式：
+  - **GitHub Actions（推薦）**：在 Repository **Settings → Pages** 將 Source 設為 `GitHub Actions`，推送至 `main` 即由 [.github/workflows/pages.yml](.github/workflows/pages.yml) 自動執行測試、建置並部署 `/docs`
+  - **Deploy from a branch**：在 **Settings → Pages** 選擇 Branch `main`、資料夾 `/docs` 亦可直接上線
 
 ## 開發與建置
 
